@@ -1,0 +1,32 @@
+FROM ubuntu:24.04
+
+RUN apt-get update && apt-get install -y \
+    git \
+    openssh-client \
+    curl \
+    netcat-openbsd \
+    jq \
+    postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+
+RUN mkdir -p /root/.ssh && \
+    echo "Host git-server" > /root/.ssh/config && \
+    echo "    StrictHostKeyChecking no" >> /root/.ssh/config && \
+    echo "    UserKnownHostsFile=/dev/null" >> /root/.ssh/config && \
+    chmod 600 /root/.ssh/config
+
+WORKDIR /app
+
+COPY test-clone.sh /app/test-clone.sh
+COPY rules.json /app/rules.json
+COPY client-entrypoint.sh /app/client-entrypoint.sh
+COPY tests_conf.json /app/tests_conf.json
+COPY sh_test /app/sh_test
+
+RUN chmod +x /app/test-clone.sh && \
+    chmod +x /app/client-entrypoint.sh && \
+    chmod +x /app/sh_test/*.sh && \
+    chmod +x /app/sh_test/common/*.sh
+
+CMD ["/app/client-entrypoint.sh"]

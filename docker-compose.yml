@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    container_name: git-server
+    hostname: git-server
+    networks:
+      - git-network
+    ports:
+      - "2222:22"
+      - "3031:3031"
+    volumes:
+      - git-data:/srv/git
+    environment:
+      - DEBIAN_FRONTEND=noninteractive
+
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    container_name: git-client
+    hostname: git-client
+    networks:
+      - git-network
+    depends_on:
+      - server
+    restart: "no"
+    volumes:
+      - client-data:/app/cloned-repo
+
+  database:
+    image: postgres:15-alpine
+    container_name: gg-database
+    hostname: gg-database
+    networks:
+      - git-network
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=gg_backup
+      - POSTGRES_USER=gg_user
+      - POSTGRES_PASSWORD=gg_password_secure_2024
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gg_user -d gg_backup"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  git-network:
+    driver: bridge
+
+volumes:
+  git-data:
+  client-data:
+  postgres-data:

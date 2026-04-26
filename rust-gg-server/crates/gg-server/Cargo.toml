@@ -1,0 +1,22 @@
+[package]
+name = "gg-server"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "gg-server"
+path = "src/main.rs"
+
+[dependencies]
+gg-types = { path = "../gg-types" }
+gg-auth = { path = "../gg-auth" }
+gg-repo = { path = "../gg-repo" }
+gg-backup = { path = "../gg-backup" }
+gg-storage = { path = "../gg-storage" }
+tokio = { workspace = true }
+warp = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[dev-dependencies]
+gg-types = { path = "../gg-types", features = ["testing"] }

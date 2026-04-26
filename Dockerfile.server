@@ -1,0 +1,89 @@
+FROM rust:latest AS rust-builder
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY rust-gg-server /app/rust-gg-server
+
+WORKDIR /app/rust-gg-server
+RUN rm -f Cargo.lock && cargo build --release --bin gg-server
+
+FROM ubuntu:24.04
+
+RUN apt-get update && apt-get install -y \
+    git \
+    git-filter-repo \
+    openssh-server \
+    build-essential \
+    make \
+    gcc \
+    g++ \
+    autoconf \
+    automake \
+    libtool \
+    openssl \
+    libssl-dev \
+    zlib1g-dev \
+    libcurl4-openssl-dev \
+    libexpat1-dev \
+    tcl \
+    gettext \
+    libjson-c-dev \
+    pkg-config \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN adduser --disabled-password --gecos "" git && \
+    mkdir -p /home/git/.ssh && \
+    chmod 700 /home/git/.ssh && \
+    touch /home/git/.ssh/authorized_keys && \
+    chmod 600 /home/git/.ssh/authorized_keys && \
+    chown -R git:git /home/git/.ssh
+
+RUN mkdir /var/run/sshd && \
+    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config && \
+    sed -i 's/#PubkeyAuthentication yes/PubkeyAuthentication yes/' /etc/ssh/sshd_config && \
+    echo 'PermitUserEnvironment yes' >> /etc/ssh/sshd_config
+
+RUN mkdir -p /srv/git/repo.git && \
+    chown -R git:git /srv/git
+
+RUN git config --global --add safe.directory /srv/git/repo.git && \
+    git config --global --add safe.directory /tmp/repo-filtered.git && \
+    git config --global --add safe.directory /tmp/temp-repo
+
+COPY git-custom /tmp/git-custom
+
+WORKDIR /tmp/git-custom
+RUN make configure && \
+    make git-shell && \
+    cp git-shell /usr/bin/git-shell && \
+    chmod +x /usr/bin/git-shell && \
+    chsh -s /usr/bin/git-shell git
+
+COPY repo /tmp/repo-files
+RUN cd /srv/git/repo.git && \
+    git init --bare && \
+    cd /tmp && \
+    git init temp-repo && \
+    cd temp-repo && \
+    cp -r /tmp/repo-files/* . && \
+    git add . && \
+    git -c user.email="git@server.local" -c user.name="Git Server" commit -m "Initial commit" && \
+    git push /srv/git/repo.git master:master && \
+    cd / && rm -rf /tmp/temp-repo /tmp/repo-files && \
+    chown -R git:git /srv/git
+
+COPY --from=rust-builder /app/rust-gg-server/target/release/gg-server /app/gg-server
+
+RUN chmod +x /app/gg-server
+
+COPY rules.json /app/rules.json
+COPY server-entrypoint.sh /app/server-entrypoint.sh
+
+RUN chmod +x /app/server-entrypoint.sh
+
+EXPOSE 22 3030
+
+CMD ["/app/server-entrypoint.sh"]

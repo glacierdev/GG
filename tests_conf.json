@@ -1,0 +1,91 @@
+{
+  "test_config": {
+    "default_timeout": 300,
+    "retry_attempts": 3,
+    "parallel_execution": false,
+    "cleanup_on_failure": true,
+    "log_level": "info"
+  },
+  "tests": {
+    "01_connectivity_test": {
+      "enabled": true,
+      "description": "SSH and HTTP service connectivity checks",
+      "timeout": 60,
+      "dependencies": [],
+      "exit_codes": {
+        "success": 0,
+        "ssh_failure": 10,
+        "http_failure": 11,
+        "auth_failure": 12
+      }
+    },
+    "02_first_clone_test": {
+      "enabled": true,
+      "description": "Basic git clone with role2 filtering",
+      "timeout": 120,
+      "dependencies": ["01_connectivity_test"],
+      "exit_codes": {
+        "success": 0,
+        "clone_failure": 20
+      }
+    },
+    "03_caching_test": {
+      "enabled": true,
+      "description": "Verify filtered repository caching",
+      "timeout": 120,
+      "dependencies": ["02_first_clone_test"],
+      "exit_codes": {
+        "success": 0,
+        "cache_failure": 22
+      }
+    },
+    "04_role_change_test": {
+      "enabled": true,
+      "description": "Dynamic role changes and filtering updates",
+      "timeout": 180,
+      "dependencies": ["03_caching_test"],
+      "exit_codes": {
+        "success": 0,
+        "role_update_failure": 23,
+        "clone_failure": 24,
+        "filtering_failure": 25
+      }
+    },
+    "05_fetch_multi_commit_test": {
+      "enabled": true,
+      "description": "Fetch operations and multi-commit cherry-pick",
+      "timeout": 400,
+      "dependencies": ["04_role_change_test"],
+      "exit_codes": {
+        "success": 0,
+        "push_failure": 26,
+        "role_change_failure": 26,
+        "fetch_failure": 27,
+        "merge_failure": 28,
+        "multi_commit_failure": 33
+      }
+    },
+    "06_push_authorization_test": {
+      "enabled": true,
+      "description": "Role-based push authorization",
+      "timeout": 180,
+      "dependencies": ["05_fetch_multi_commit_test"],
+      "exit_codes": {
+        "success": 0,
+        "push_should_fail": 1
+      }
+    },
+    "07_backup_restore_test": {
+      "enabled": true,
+      "description": "Database backup and restore functionality",
+      "timeout": 240,
+      "dependencies": ["06_push_authorization_test"],
+      "exit_codes": {
+        "success": 0,
+        "db_connection_failure": 30,
+        "backup_failure": 31,
+        "restore_failure": 32
+      }
+    }
+  }
+}

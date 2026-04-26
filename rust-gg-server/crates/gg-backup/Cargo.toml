@@ -1,0 +1,18 @@
+[package]
+name = "gg-backup"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Workspace dependencies
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+chrono = { workspace = true }
+sqlx = { workspace = true }
+
+# Local crates (don't use gg-types to avoid circular dependency)
+gg-storage = { path = "../gg-storage" }
+gg-git = { path = "../gg-git" }
+

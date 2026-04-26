@@ -1,0 +1,17 @@
+[package]
+name = "gg-repo"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+gg-types = { path = "../gg-types" }
+gg-auth = { path = "../gg-auth" }
+gg-business = { path = "../gg-business" }
+gg-storage = { path = "../gg-storage" }
+gg-git = { path = "../gg-git" }
+warp = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+tokio = { workspace = true }

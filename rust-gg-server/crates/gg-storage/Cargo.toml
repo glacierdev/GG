@@ -1,0 +1,10 @@
+[package]
+name = "gg-storage"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+uuid = { workspace = true }
+tracing = { workspace = true }
+serde = { workspace = true }
+gg-git = { path = "../gg-git" }

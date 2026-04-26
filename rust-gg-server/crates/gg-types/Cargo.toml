@@ -1,0 +1,18 @@
+[package]
+name = "gg-types"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = []
+testing = []
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+gg-git = { path = "../gg-git" }
+gg-storage = { path = "../gg-storage" }
+gg-business = { path = "../gg-business" }

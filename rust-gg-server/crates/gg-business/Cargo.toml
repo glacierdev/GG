@@ -1,0 +1,20 @@
+[package]
+name = "gg-business"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = []
+testing = []
+
+[dependencies]
+uuid = { workspace = true }
+tracing = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+tokio = { workspace = true }
+glob = "0.3"
+gg-git = { path = "../gg-git" }
+gg-storage = { path = "../gg-storage" }
+gg-backup = { path = "../gg-backup" }

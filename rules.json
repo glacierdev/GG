@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "repositories": {
+    "/srv/git/repo.git": {
+      "description": "Main repository",
+      "roles": {
+        "role1": {
+          "exclude_paths": [],
+          "exclude_files": [],
+          "exclude_patterns": [],
+          "description": "Full access - no restrictions"
+        },
+        "role2": {
+          "exclude_paths": ["folder1", "folder2/inner_folder2"],
+          "exclude_files": ["image2.png"],
+          "exclude_patterns": ["*.secret", "*.key"],
+          "description": "Limited access - hide sensitive files"
+        }
+      }
+    }
+  }
+}
